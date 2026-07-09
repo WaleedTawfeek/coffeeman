@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الكافيه الذكي | تدقيق وثوقية الحوالات البنكية</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-dashboard">
+        <header class="app-header">
+            <h2>☕ نظام إدارة الطلبات المالي المتكامل - الإصدار الشامل (v19)</h2>
+            <div class="header-controls">
+                <button id="theme-toggle-btn" class="theme-btn">🌙 الوضع الليلي</button>
+                <div class="current-time">منظومة جرد وتدقيق الحوالات الماليّة المتقدمة</div>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <section class="role-section waiter-zone">
+                <div class="zone-header"><span>📋</span> قسم النادل (حالة الصالة وأخذ الطلبات)</div>
+                
+                <div class="tables-section">
+                    <label class="block-label">📍 الخطوة 1: اختر طاولة من الصالة (🟢 فارغة | 🔴 مشغولة):</label>
+                    <div id="tables-map-container" class="tables-map-container"></div>
+                    <input type="hidden" id="table-number" required>
+                </div>
+
+                <div class="menu-dynamic-container">
+                    <div id="menu-navigation-bar" class="menu-navigation-bar hidden">
+                        <button type="button" onclick="showCategoriesView()" class="btn-back-categories">🔙 الأقسام الرئيسية</button>
+                        <span id="current-section-title" class="current-section-title">اسم القسم</span>
+                    </div>
+
+                    <div id="categories-root-view" class="categories-root-view">
+                        <button type="button" class="category-main-card" onclick="showSubItemsView('hotDrinks', '🔥 المشروبات الساخنة')">
+                            <span class="category-icon">🔥</span>
+                            <span class="category-name">المشروبات الساخنة</span>
+                        </button>
+                        <button type="button" class="category-main-card" onclick="showSubItemsView('coldDrinks', '❄️ المشروبات الباردة')">
+                            <span class="category-icon">❄️</span>
+                            <span class="category-name">المشروبات الباردة</span>
+                        </button>
+                        <button type="button" class="category-main-card" onclick="showSubItemsView('sweets', '🍰 الحلويات والقطع')">
+                            <span class="category-icon">🍰</span>
+                            <span class="category-name">قسم الحلويات</span>
+                        </button>
+                    </div>
+
+                    <div id="items-sub-view" class="items-grid hidden"></div>
+                </div>
+
+                <form id="order-form" class="control-form">
+                    <div class="selected-items-container">
+                        <label class="block-label">الأصناف المختارة حالياً للطلب:</label>
+                        <div id="selected-items-list" class="selected-items-list">
+                            <p class="empty-list-placeholder">اختر طاولة أولاً، ثم أضف الأصناف هنا...</p>
+                        </div>
+                    </div>
+
+                    <div class="input-row price-preview-row">
+                        <span>الإجمالي التلقائي:</span>
+                        <input type="number" id="order-price" readonly value="0.00">
+                        <span>₪</span>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="button" onclick="clearCurrentSelection()" class="btn btn-clear">تصفير الاختيار 🔄</button>
+                        <button type="submit" class="btn btn-send-kitchen">إرسال للمطبخ ➔</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="role-section kitchen-zone">
+                <div class="zone-header"><span>👨‍🍳</span> شاشة المطبخ (كميات مجمعة لكل بون)</div>
+                <div id="kitchen-queue" class="orders-queue"></div>
+            </section>
+
+            <section class="role-section cashier-zone">
+                <div class="zone-header"><span>💰</span> شاشة المحاسب (تفصيل الأصناف والتحصيل الذكي)</div>
+                <div id="cashier-queue" class="orders-queue"></div>
+            </section>
+        </main>
+
+        <section class="role-section admin-zone">
+            <div class="zone-header"><span>📊</span> لوحة الإدارة العامة (التقرير التفصيلي للإيرادات المقبوضة وطرق الدفع)</div>
+            <div class="admin-stats-grid">
+                <div class="stat-card revenue-card">
+                    <span class="stat-icon" style="background-color: rgba(168, 85, 247, 0.15); color: #a855f7;">📈</span>
+                    <div class="stat-info">
+                        <h5>إجمالي الإيرادات الصافية</h5>
+                        <div class="stat-value" style="color: #a855f7;">₪<span id="admin-total-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">💵</span>
+                    <div class="stat-info">
+                        <h5>الإيرادات النقدية (كاش)</h5>
+                        <div class="stat-value" style="color: #10b981;">₪<span id="admin-cash-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon" style="background-color: rgba(59, 130, 246, 0.15); color: #3b82f6;">💳</span>
+                    <div class="stat-info">
+                        <h5>مبيعات الشبكة (فيزا)</h5>
+                        <div class="stat-value" style="color: #3b82f6;">₪<span id="admin-visa-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon" style="background-color: rgba(245, 158, 11, 0.15); color: #f59e0b;">🏦</span>
+                    <div class="stat-info">
+                        <h5>الحوالات البنكية</h5>
+                        <div class="stat-value" style="color: #f59e0b;">₪<span id="admin-bank-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">🧾</span>
+                    <div class="stat-info">
+                        <h5>الفواتير والخصومات الممنوحة</h5>
+                        <div class="stat-sub-values">
+                            <div>العدد: <strong id="admin-invoice-count" style="color: var(--text-main);">0</strong> فواتير</div>
+                            <div style="margin-top: 4px;">الخصم: <strong style="color: #ef4444;">₪<span id="admin-total-discounts">0.00</span></strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-bank-transfers-section" class="admin-bank-transfers-section">
+                <h4>📋 كشف تدقيق الحوالات البنكية المستلمة</h4>
+                <div class="table-responsive-wrapper">
+                    <table class="admin-transfers-table">
+                        <thead>
+                            <tr>
+                                <th>الوقت</th>
+                                <th>الطاولة</th>
+                                <th>اسم الشخص المرسل للحوالة</th>
+                                <th>رقم الموبايل</th>
+                                <th>المبلغ الصافي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-transfers-tbody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-action-row">
+                <p class="admin-tip">💡 يظهر التقرير أعلاه الحوالات البنكية المسجلة فقط لتسهيل مطابقتها مع تطبيق البنك الخاص بك.</p>
+                <button type="button" onclick="resetDailyRevenue()" class="btn btn-reset-revenue">🔄 تصفير وإغلاق الوردية اليومية</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="order-preview-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔍 معاينة الطلبية ومراجعتها النهائيّة</h3>
+                <span class="modal-table-title" id="modal-table-number">طاولة X</span>
+            </div>
+            <div class="modal-body">
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            <th>الصنف المطلوب</th>
+                            <th style="text-align: center;">الكمية</th>
+                            <th>السعر الفردي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-items-tbody"></tbody>
+                </table>
+                <div class="modal-total-bar">
+                    <span>إجمالي القيمة التقديرية للطلب:</span>
+                    <strong id="modal-total-price">₪0.00</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="modal-btn-edit" class="btn btn-modal-edit">⚠️ تعديل الطلبية</button>
+                <button type="button" id="modal-btn-confirm" class="btn btn-modal-confirm">✅ موافق، أرسل للمطبخ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
