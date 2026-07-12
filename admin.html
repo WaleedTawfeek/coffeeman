@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة العامة | التقرير المالي المفصل</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-dashboard">
+        <header class="app-header">
+            <h2>📊 لوحة الإدارة العامة والتحليل المتقدم (v19)</h2>
+            <div class="header-controls">
+                <button id="theme-toggle-btn" class="theme-btn">🌙 الوضع الليلي</button>
+                <a href="index.html" class="theme-btn" style="background-color: rgba(59, 130, 246, 0.2); color: #3b82f6; text-decoration: none; border-color: #3b82f6;">🔙 العودة للوحة الطلبات</a>
+            </div>
+        </header>
+
+        <section class="role-section admin-zone" style="min-height: 500px;">
+            <div class="zone-header"><span>👑</span> لوحة التحكم الأساسية (جرد الوردية الحالية والتحصيل)</div>
+            
+            <!-- أضفنا أحداث النقر والتلميحات للمؤشر هنا -->
+            <div class="admin-stats-grid">
+                <div class="stat-card revenue-card" onclick="filterFinancialReport('all')" style="cursor: pointer;">
+                    <span class="stat-icon" style="background-color: rgba(168, 85, 247, 0.15); color: #a855f7;">📈</span>
+                    <div class="stat-info">
+                        <h5>إجمالي الإيرادات الصافية</h5>
+                        <div class="stat-value" style="color: #a855f7;">₪<span id="admin-total-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="filterFinancialReport('cash')" style="cursor: pointer;">
+                    <span class="stat-icon" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">💵</span>
+                    <div class="stat-info">
+                        <h5>الإيرادات النقدية (كاش)</h5>
+                        <div class="stat-value" style="color: #10b981;">₪<span id="admin-cash-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="filterFinancialReport('visa')" style="cursor: pointer;">
+                    <span class="stat-icon" style="background-color: rgba(59, 130, 246, 0.15); color: #3b82f6;">💳</span>
+                    <div class="stat-info">
+                        <h5>مبيعات الشبكة (فيزا)</h5>
+                        <div class="stat-value" style="color: #3b82f6;">₪<span id="admin-visa-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="filterFinancialReport('bank')" style="cursor: pointer;">
+                    <span class="stat-icon" style="background-color: rgba(245, 158, 11, 0.15); color: #f59e0b;">🏦</span>
+                    <div class="stat-info">
+                        <h5>الحوالات البنكية</h5>
+                        <div class="stat-value" style="color: #f59e0b;">₪<span id="admin-bank-revenue">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">🧾</span>
+                    <div class="stat-info">
+                        <h5>الفواتير والخصومات الممنوحة</h5>
+                        <div class="stat-sub-values">
+                            <div>العدد: <strong id="admin-invoice-count" style="color: var(--text-main);">0</strong> فواتير</div>
+                            <div style="margin-top: 4px;">الخصم: <strong style="color: #ef4444;">₪<span id="admin-total-discounts">0.00</span></strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم كشف التقارير المالية المتغير والديناميكي بالكامل -->
+            <div id="admin-reports-section" class="admin-bank-transfers-section" style="margin-top: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                    <h4 id="admin-report-title" style="margin: 0; color: #f4e9cd;">📋 انقر على أحد أزرار الإيرادات بالأعلى لعرض تقريرها التفصيلي</h4>
+                    <button type="button" onclick="window.print()" class="theme-btn" style="background-color: #114e60; color: #f4e9cd; border-color: #f4e9cd; padding: 6px 15px; font-size: 0.85rem;">📥 طباعة / حفظ التقرير</button>
+                </div>
+                
+                <div class="table-responsive-wrapper">
+                    <table class="admin-transfers-table">
+                        <thead id="admin-report-thead">
+                            <!-- سيتم كتابة أعمدة الجدول هنا ديناميكياً بواسطة الجافاسكربت -->
+                        </thead>
+                        <tbody id="admin-report-tbody">
+                            <!-- الأسطر التفصيلية الحية -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="admin-action-row" style="margin-top: 25px;">
+                <p class="admin-tip">💡 انقر على بطاقات المبيعات (كاش / فيزا / حوالات) للتبديل الفوري بين كشوفات الأرباح الحية للوردية.</p>
+                <button type="button" onclick="resetDailyRevenue()" class="btn btn-reset-revenue">🔄 تصفير وإغلاق الوردية اليومية</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

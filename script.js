@@ -1,45 +1,157 @@
+// مكتبة الأصوات التفاعلية للنظام
+// دالة توليد نغمات رقمية ذكية مباشرة من المتصفح (مضمونة العمل 100% وبدون روابط خارجية)
+function playSystemSound(actionType) {
+    try {
+        // إنشاء سياق صوتي من المتصفح
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        // تخصيص النغمة حسب نوع الإجراء
+        if (actionType === 'toKitchen') {
+            // نغمة ناعمة دافئة لإرسال المطبخ
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(587.33, ctx.currentTime); // نغمة D5
+            gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + 0.15);
+        } 
+        else if (actionType === 'toCashier') {
+            // نغمة مزدوجة سريعة لتنبيه الكاشير بالجاهزية
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(880, ctx.currentTime); // نغمة A5
+            gainNode.gain.setValueAtTime(0.15, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+            oscillator.start(ctx.currentTime);
+            
+            // النغمة الثانية المكملة بعد 80 ملي ثانية
+            setTimeout(() => {
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(1174.66, ctx.currentTime); // نغمة D6
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                gain2.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+                osc2.start(ctx.currentTime);
+                osc2.stop(ctx.currentTime + 0.15);
+            }, 80);
+            
+            oscillator.stop(ctx.currentTime + 0.1);
+        } 
+        else if (actionType === 'paid') {
+            // نغمة تصاعدية مبهجة للنجاح المالي والدفع
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+            oscillator.frequency.exponentialRampToValueAtTime(1046.50, ctx.currentTime + 0.25); // C6
+            gainNode.gain.setValueAtTime(0.12, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + 0.3);
+        }
+    } catch (e) {
+        console.log("المتصفح يحظر الصوت حتى يتفاعل المستخدم أولاً:", e);
+    }
+}
+
+// دالة توليد التنبيهات البصرية التي تظهر وتختفي تلقائياً
+function showNotification(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+    
+    let icon = '🔔';
+    if (type === 'success') icon = '✅';
+    if (type === 'warning') icon = '💳';
+    
+    toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+    container.appendChild(toast);
+    
+    // إزالة التنبيه من الـ DOM بعد انتهاء الحركة تماماً (3 ثوانٍ)
+    setTimeout(() => { toast.remove(); }, 3000);
+}
+
+// كائن المنيو الجديد والمعدل كلياً حسب تفاصيل أقسامك وأسعارك
 const coffeeShopMenu = {
     hotDrinks: [
-        { name: "قهوة سنجل", price: 8.00 },
-        { name: "قهوة دبل", price: 12.00 },
-        { name: "نسكافيه", price: 10.00 },
-        { name: "كابتشينو", price: 14.00 },
-        { name: "كافي لاتيه فانيلا", price: 15.00 },
-        { name: "كافي لاتيه بندق", price: 15.00 },
-        { name: "اسبريسو سنجل", price: 7.00 },
-        { name: "اسبريسو دبل", price: 10.00 }
+        { name: "قهوة اسبريسو (صغير)", price: 10.00 },
+        { name: "قهوة اسبريسو (كبير)", price: 15.00 },
+        { name: "قهوة تركية (صغير)", price: 8.00 },
+        { name: "قهوة تركية (كبير)", price: 10.00 },
+        { name: "نسكافيه", price: 8.00 },
+        { name: "كابتشينو", price: 8.00 },
+        { name: "شاي", price: 8.00 },
+        { name: "اعشاب طبيعية", price: 8.00 },
+        { name: "شاي لاتيه", price: 8.00 },
+        { name: "شوكو", price: 8.00 },
+        { name: "امريكانو", price: 20.00 },
+        { name: "هوت شوكلت / نوتيلا", price: 20.00 }
+    ],
+    coldCoffeeDrinks: [
+        { name: "ايس كوفي", price: 20.00 },
+        { name: "ايس لاتيه (بندق/كراميل/فانيلا)", price: 20.00 },
+        { name: "ايس سبانش لاتيه", price: 20.00 },
+        { name: "ايس موكا", price: 20.00 },
+        { name: "ايس كراميل ميكاتو", price: 20.00 },
+        { name: "ايس (فانيلا/لوتس/بستاشيو)", price: 20.00 }
     ],
     coldDrinks: [
-        { name: "ايس كوفي", price: 13.00 },
-        { name: "ايس لاتيه بندق", price: 16.00 },
-        { name: "ايس لاتيه كراميل", price: 16.00 },
-        { name: "ايس لاتيه فانيلا", price: 16.00 },
-        { name: "ايس سبانش لاتيه", price: 18.00 },
-        { name: "ايس موكا", price: 17.00 }
+        { name: "مشروبات غازية", price: 8.00 },
+        { name: "عصائر طبيعية (صغير)", price: 15.00 },
+        { name: "عصائر طبيعية (كبير)", price: 20.00 },
+        { name: "موهيتو (بطيخ/توت/بلوبيري..)", price: 20.00 },
+        { name: "ميلك شيك (نوتيلا/لوتس/اوريو..)", price: 20.00 }
     ],
     sweets: [
-        { name: "كريب سبيشل", price: 25.00 },
-        { name: "كريب دبي", price: 35.00 },
-        { name: "فوتوتشيني كريب", price: 22.00 },
-        { name: "بان كيك", price: 18.00 },
-        { name: "ميني بان كيك", price: 16.00 },
-        { name: "حلا ريست", price: 20.00 },
-        { name: "تشيز كيك بلوبيري", price: 15.00 },
-        { name: "تشيز كيك لوتس", price: 15.00 },
-        { name: "تشيز كيك نوتيلا", price: 15.00 }
+        { name: "كريب سبشل", price: 25.00 },
+        { name: "كريب دبي", price: 25.00 },
+        { name: "فوتشيني كريب", price: 30.00 },
+        { name: "بان كيك", price: 25.00 },
+        { name: "ميني بان كيك", price: 25.00 },
+        { name: "حلا ريست", price: 30.00 },
+        { name: "تشيز كيك (نوتيلا/لوتس/بلوبيري)", price: 25.00 },
+        { name: "كنافة نوتيلا", price: 30.00 },
+        { name: "موس شوكلت", price: 15.00 },
+        { name: "حلا (نوتيلا/لوتس/توت)", price: 15.00 }
+    ],
+    kunafaAndIceCream: [
+        { name: "ايس كريم كلاسيك", price: 15.00 },
+        { name: "ايس كريم سبشل", price: 20.00 },
+        { name: "كنافة بالايس كريم (عسل ومكسرات/لوتس..)", price: 25.00 }
     ]
 };
 
-const totalAvailableTables = [1, 2, 3, 4, 5];
+// مصفوفة تعريف الأقسام الرئيسية الجديدة مع الأيقونات وطريقة العرض المحسنة
+const menuCategories = [
+    { key: "hotDrinks", name: "مشروبات ساخنة", icon: "☕" },
+    { key: "coldCoffeeDrinks", name: "مشروبات باردة بالقهوة", icon: "🥤" },
+    { key: "coldDrinks", name: "مشروبات باردة", icon: "🧋" },
+    { key: "sweets", name: "حلويات", icon: "🍰" },
+    { key: "kunafaAndIceCream", name: "كنافة وآيس كريم", icon: "🍨" }
+];
 
-// استخدام الإصدار 19 لربط أسماء مرسلي الحوالات وأرقام هواتفهم بالتقارير التفاعلية
+// تحديث عدد الطاولات المتاحة في الصالة إلى 20 طاولة
+const totalAvailableTables = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 
+    11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+];
+
 let orders = JSON.parse(localStorage.getItem('cafe_orders_v19')) || [];
 
 let currentSelectedItems = {}; 
 let currentTotalPrice = 0.00;
 let selectedTableNumber = "";
 
-// عناصر الواجهة الأساسية والخريطة
 const tablesMapContainer = document.getElementById('tables-map-container');
 const tableNumberInput = document.getElementById('table-number');
 const orderForm = document.getElementById('order-form');
@@ -48,29 +160,17 @@ const kitchenQueue = document.getElementById('kitchen-queue');
 const cashierQueue = document.getElementById('cashier-queue');
 const selectedItemsList = document.getElementById('selected-items-list');
 
-// عناصر لوحة تحكم الإدارة المالية
-const adminTotalRevenue = document.getElementById('admin-total-revenue');
-const adminCashRevenue = document.getElementById('admin-cash-revenue');
-const adminVisaRevenue = document.getElementById('admin-visa-revenue');
-const adminBankRevenue = document.getElementById('admin-bank-revenue');
-const adminInvoiceCount = document.getElementById('admin-invoice-count');
-const adminTotalDiscounts = document.getElementById('admin-total-discounts');
-const adminTransfersTbody = document.getElementById('admin-transfers-tbody'); // التقرير الجديد المخصص لمرسلي الحوالات البنكية
-
-// عناصر التحكم بالتنقل بالأيقونات للنادل
 const categoriesRootView = document.getElementById('categories-root-view');
 const itemsSubView = document.getElementById('items-sub-view');
 const menuNavigationBar = document.getElementById('menu-navigation-bar');
 const currentSectionTitle = document.getElementById('current-section-title');
 
-// عناصر نافذة مراجعة البون (Modal)
 const previewModal = document.getElementById('order-preview-modal');
 const modalTableNumber = document.getElementById('modal-table-number');
 const modalItemsTbody = document.getElementById('modal-items-tbody');
 const modalTotalPrice = document.getElementById('modal-total-price');
 const modalBtnEdit = document.getElementById('modal-btn-edit');
 const modalBtnConfirm = document.getElementById('modal-btn-confirm');
-
 
 function renderTablesMap() {
     tablesMapContainer.innerHTML = '';
@@ -99,9 +199,31 @@ function renderTablesMap() {
     });
 }
 
+// دالة بناء وعرض الأقسام الرئيسية بالطريقة الجديدة والألوان الأفضل
+function renderCategories() {
+    // نستخدم حاوية عرض الأقسام الحالية المتاحة في الكود
+    if (!categoriesRootView) return;
+    
+    categoriesRootView.innerHTML = '';
+    categoriesRootView.className = 'categories-container'; // لتفعيل ستايلات الـ CSS الجديدة المحدثة
+    
+    menuCategories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'category-btn';
+        btn.innerHTML = `<span class="cat-icon">${cat.icon}</span> <span class="cat-name">${cat.name}</span>`;
+        
+        btn.addEventListener('click', () => {
+            showSubItemsView(cat.key, cat.name);
+        });
+        
+        categoriesRootView.appendChild(btn);
+    });
+}
+
 function showSubItemsView(categoryKey, categoryNameArabic) {
     itemsSubView.innerHTML = '';
-    const itemsData = coffeeShopMenu[categoryKey];
+    const itemsData = coffeeShopMenu[categoryKey] || [];
     itemsData.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -120,6 +242,7 @@ function showCategoriesView() {
     itemsSubView.classList.add('hidden');
     menuNavigationBar.classList.add('hidden');
     categoriesRootView.classList.remove('hidden');
+    renderCategories(); // إعادة بناء الأزرار الرئيسية لضمان ظهورها
 }
 
 function addItemToOrder(item) {
@@ -189,6 +312,11 @@ modalBtnConfirm.addEventListener('click', () => {
     };
     orders.push(newOrder);
     saveAndRefresh();
+    
+    // تشغيل التنبيه البصري والصوت المضمون
+    playSystemSound('toKitchen');
+    showNotification(`تم إرسال طلب طاولة ${selectedTableNumber} للمطبخ بنجاح!`, 'info');
+    
     clearCurrentSelection();
     previewModal.classList.remove('show');
 });
@@ -198,65 +326,154 @@ function saveAndRefresh() {
     renderTablesMap();
     renderKitchenScreen();
     renderCashierScreen();
-    renderAdminDashboard();
 }
 
 function renderKitchenScreen() {
     kitchenQueue.innerHTML = '';
     const kitchenOrders = orders.filter(o => o.status === 'in-kitchen');
-    if (kitchenOrders.length === 0) { kitchenQueue.innerHTML = '<p class="empty-msg">المطبخ فارغ حالياً</p>'; return; }
+    
+    if (kitchenOrders.length === 0) { 
+        kitchenQueue.innerHTML = '<p class="empty-msg">المطبخ فارغ حالياً</p>'; 
+        return; 
+    }
+    
     kitchenOrders.forEach(order => {
-        const card = document.createElement('div'); card.className = 'order-card';
+        const card = document.createElement('div'); 
+        card.className = 'order-card';
+        card.style.display = 'flex';
+        card.style.flexDirection = 'column';
+        card.style.justifyContent = 'space-between';
+        card.style.marginBottom = '15px';
+        
         let kitchenRowsHtml = '';
         order.itemsArray.forEach(item => {
-            kitchenRowsHtml += `<tr><td>${escapeHtml(item.name)}</td><td style="text-align: center; font-weight: bold; font-size: 1.1rem; color: var(--color-kitchen);">${item.count}</td><td style="color: var(--text-muted); font-size: 0.85rem;">${order.time}</td></tr>`;
+            kitchenRowsHtml += `<tr>
+                <td style="padding: 8px 4px; border-bottom: 1px solid var(--panel-border); text-align: right;">${escapeHtml(item.name)}</td>
+                <td style="padding: 8px 4px; border-bottom: 1px solid var(--panel-border); text-align: center; font-weight: bold; font-size: 1.1rem; color: var(--color-kitchen);">${item.count}</td>
+                <td style="padding: 8px 4px; border-bottom: 1px solid var(--panel-border); color: var(--text-muted); font-size: 0.85rem; text-align: left;">${order.time}</td>
+            </tr>`;
         });
+        
         card.innerHTML = `
-            <div class="card-top"><span class="table-badge" style="font-size: 1.1rem; padding: 6px 16px;">طاولة ${order.table}</span><span class="order-time" style="color: var(--color-kitchen); font-weight: bold;">طلب جديد 🔔</span></div>
-            <div class="order-details"><table class="kitchen-table"><thead><tr><th>الصنف</th><th style="text-align: center;">الكمية</th><th>الوقت</th></tr></thead><tbody>${kitchenRowsHtml}</tbody></table></div>
-            <button onclick="moveOrderToCashier(${order.id})" class="btn btn-ready">✓ جاهز! أرسل للمحاسب</button>
+            <div style="width: 100%;">
+                <div class="card-top" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <span class="table-badge" style="font-size: 1.1rem; padding: 6px 16px; background: rgba(255,255,255,0.08); border-radius: 20px; font-weight: 700;">طاولة ${order.table}</span>
+                    <span class="order-time blink-alert" style="font-weight: bold; color: var(--color-kitchen);">طلب جديد 🔔</span>
+                </div>
+                <div class="order-details" style="margin-bottom: 15px;">
+                    <table class="kitchen-table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--panel-border);">
+                                <th style="text-align: right; color: var(--text-muted); padding-bottom: 6px;">الصنف</th>
+                                <th style="text-align: center; color: var(--text-muted); padding-bottom: 6px;">الكمية</th>
+                                <th style="text-align: left; color: var(--text-muted); padding-bottom: 6px;">الوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>${kitchenRowsHtml}</tbody>
+                    </table>
+                </div>
+            </div>
+            <button onclick="moveOrderToCashier(${order.id})" class="btn btn-ready" style="width: 100%; padding: 12px; background: #10b981; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: auto;">
+                ✓ جاهز! أرسل للمحاسب
+            </button>
         `;
         kitchenQueue.appendChild(card);
     });
 }
 
 function moveOrderToCashier(orderId) {
-    orders = orders.map(order => { if (order.id === orderId) order.status = 'ready-to-pay'; return order; });
+    let targetTable = "";
+    orders = orders.map(order => { 
+        if (order.id === orderId) {
+            order.status = 'ready-to-pay'; 
+            targetTable = order.table;
+        }
+        return order; 
+    });
     saveAndRefresh();
+    
+    playSystemSound('toCashier');
+    showNotification(`الطلب جاهز! تم ترحيل طاولة ${targetTable} للمحاسب 🎯`, 'warning');
 }
 
+let selectedCashierTable = "";
 
-// ==========================================
-// شاشة المحاسب مع إظهار وإخفاء حقول الحوالة البنكية ديناميكياً
-// ==========================================
 function renderCashierScreen() {
     cashierQueue.innerHTML = '';
     const billOrders = orders.filter(o => o.status === 'ready-to-pay');
-    if (billOrders.length === 0) { cashierQueue.innerHTML = '<p class="empty-msg">لا توجد فواتير بانتظار الدفع</p>'; return; }
+    
+    if (billOrders.length === 0) { 
+        cashierQueue.innerHTML = '<p class="empty-msg">لا توجد فواتير معلقة بانتظار الدفع حالياً 🎉</p>'; 
+        selectedCashierTable = ""; 
+        return; 
+    }
 
     const mergedBills = {};
     billOrders.forEach(order => {
-        if (!mergedBills[order.table]) mergedBills[order.table] = { table: order.table, ids: [order.id], itemsMap: {}, totalPrice: 0 };
-        else mergedBills[order.table].ids.push(order.id);
+        if (!mergedBills[order.table]) {
+            mergedBills[order.table] = { table: order.table, ids: [order.id], itemsMap: {}, totalPrice: 0 };
+        } else {
+            mergedBills[order.table].ids.push(order.id);
+        }
         
         order.itemsArray.forEach(item => {
-            if (mergedBills[order.table].itemsMap[item.name]) mergedBills[order.table].itemsMap[item.name].count += item.count;
-            else mergedBills[order.table].itemsMap[item.name] = { name: item.name, price: item.price, count: item.count };
+            if (mergedBills[order.table].itemsMap[item.name]) {
+                mergedBills[order.table].itemsMap[item.name].count += item.count;
+            } else {
+                mergedBills[order.table].itemsMap[item.name] = { name: item.name, price: item.price, count: item.count };
+            }
             mergedBills[order.table].totalPrice += (item.price * item.count);
         });
     });
 
-    Object.values(mergedBills).forEach(bill => {
-        const card = document.createElement('div'); card.className = 'order-card';
+    const selectorContainer = document.createElement('div');
+    selectorContainer.className = 'cashier-tables-selector';
+    
+    const selectorLabel = document.createElement('label');
+    selectorLabel.className = 'block-label';
+    selectorLabel.textContent = '🎯 اختر طاولة لعرض فاتورتها الحية:';
+    selectorContainer.appendChild(selectorLabel);
+
+    const buttonsFlex = document.createElement('div');
+    buttonsFlex.className = 'cashier-buttons-flex';
+
+    Object.keys(mergedBills).forEach(tableNum => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cashier-table-btn ${selectedCashierTable === tableNum ? 'active' : ''}`;
+        btn.innerHTML = `🍽️ طاولة ${tableNum}`;
+        btn.addEventListener('click', () => {
+            selectedCashierTable = tableNum;
+            renderCashierScreen();
+        });
+        buttonsFlex.appendChild(btn);
+    });
+    
+    selectorContainer.appendChild(buttonsFlex);
+    cashierQueue.appendChild(selectorContainer);
+
+    if (selectedCashierTable && mergedBills[selectedCashierTable]) {
+        const bill = mergedBills[selectedCashierTable];
+        const card = document.createElement('div'); 
+        card.className = 'order-card active-bill-card';
+        
         let tableRowsHtml = '';
         Object.values(bill.itemsMap).forEach(item => {
-            tableRowsHtml += `<tr><td>${escapeHtml(item.name)}</td><td>₪${item.price.toFixed(2)}</td><td style="text-align: center; font-weight: bold;">${item.count}</td><td>₪${(item.price * item.count).toFixed(2)}</td></tr>`;
+            tableRowsHtml += `<tr>
+                <td>${escapeHtml(item.name)}</td>
+                <td>₪${item.price.toFixed(2)}</td>
+                <td style="text-align: center; font-weight: bold;">${item.count}</td>
+                <td>₪${(item.price * item.count).toFixed(2)}</td>
+            </tr>`;
         });
 
         card.innerHTML = `
-            <div class="card-top"><span class="table-badge">طاولة ${bill.table}</span><span class="order-time">حساب مجمع</span></div>
+            <div class="card-top"><span class="table-badge" style="background: var(--color-cashier); color: #000;">تفاصيل فاتورة: طاولة ${bill.table}</span></div>
             <div class="order-details">
-                <table class="invoice-table"><thead><tr><th>الصنف</th><th>السعر</th><th style="text-align: center;">العدد</th><th>الإجمالي</th></tr></thead><tbody>${tableRowsHtml}</tbody></table>
+                <table class="invoice-table">
+                    <thead><tr><th>الصنف</th><th>السعر</th><th style="text-align: center;">العدد</th><th>الإجمالي</th></tr></thead>
+                    <tbody>${tableRowsHtml}</tbody>
+                </table>
             </div>
             
             <div class="payment-method-row">
@@ -289,25 +506,32 @@ function renderCashierScreen() {
                     <div class="final-price-tag">الصافي النهائي للدفع: ₪<span id="net-price-${bill.table}">${bill.totalPrice.toFixed(2)}</span></div>
                 </div>
             </div>
-            <button onclick="closeCombinedTable('${bill.table}', [${bill.ids.join(',')}], ${bill.totalPrice})" class="btn btn-pay">💳 دفع الفاتورة وتصفير الطاولة</button>
+            <button onclick="handleCashierPayment('${bill.table}', [${bill.ids.join(',')}], ${bill.totalPrice})" class="btn btn-pay">💳 إغلاق الفاتورة وتحصيل المبلغ</button>
         `;
         cashierQueue.appendChild(card);
-    });
-}
-
-// دالة تفاعلية لإظهار الخانات عند اختيار حوالة بنكية فقط وإخفائها في الكاش والفيزا
-function toggleBankFields(tableNum) {
-    const paymentType = document.getElementById(`payment-type-${tableNum}`).value;
-    const container = document.getElementById(`bank-fields-container-${tableNum}`);
-    
-    if (paymentType === 'bank') {
-        container.classList.remove('hidden');
     } else {
-        container.classList.add('hidden');
+        const placeholder = document.createElement('p');
+        placeholder.className = 'empty-list-placeholder';
+        placeholder.style.marginTop = '20px';
+        placeholder.textContent = '◀️ الرجاء النقر فوق أحد أزرار الطاولات بالأعلى لعرض حسابها تفصيلياً.';
+        cashierQueue.appendChild(placeholder);
     }
 }
 
-function calculateFixedDiscount(tableNum, originalPrice) {
+window.handleCashierPayment = function(tableNum, idsArray, totalPrice) {
+    closeCombinedTable(tableNum, idsArray, totalPrice);
+    selectedCashierTable = ""; 
+    saveAndRefresh();
+}
+
+window.toggleBankFields = function(tableNum) {
+    const paymentType = document.getElementById(`payment-type-${tableNum}`).value;
+    const container = document.getElementById(`bank-fields-container-${tableNum}`);
+    if (paymentType === 'bank') container.classList.remove('hidden');
+    else container.classList.add('hidden');
+}
+
+window.calculateFixedDiscount = function(tableNum, originalPrice) {
     const discountInput = document.getElementById(`discount-cash-${tableNum}`);
     const netPriceDisplay = document.getElementById(`net-price-${tableNum}`);
     let discountAmount = parseFloat(discountInput.value) || 0;
@@ -316,22 +540,18 @@ function calculateFixedDiscount(tableNum, originalPrice) {
     netPriceDisplay.textContent = (originalPrice - discountAmount).toFixed(2);
 }
 
-function closeCombinedTable(tableNum, originalIdsArray, totalPrice) {
+window.closeCombinedTable = function(tableNum, originalIdsArray, totalPrice) {
     const discountInput = document.getElementById(`discount-cash-${tableNum}`);
     const paymentSelect = document.getElementById(`payment-type-${tableNum}`);
     
     const discountAmount = parseFloat(discountInput.value) || 0;
     const selectedPaymentMethod = paymentSelect.value;
-    const finalNetPrice = totalPrice - discountAmount;
 
-    let senderName = "";
-    let senderPhone = "";
+    let senderName = ""; let senderPhone = "";
 
-    // التحقق من إدخال البيانات الإلزامية إذا كانت الطريقة حوالة بنكية
     if (selectedPaymentMethod === 'bank') {
         senderName = document.getElementById(`bank-sender-name-${tableNum}`).value.trim();
         senderPhone = document.getElementById(`bank-sender-phone-${tableNum}`).value.trim();
-
         if (!senderName || !senderPhone) {
             alert("🛑 خطأ تدقيق مالي: لتوثيق الحوالة البنكية بنجاح، يجب ملء 'اسم المرسل' و 'رقم الموبايل' أولاً!");
             return;
@@ -346,7 +566,6 @@ function closeCombinedTable(tableNum, originalIdsArray, totalPrice) {
                 order.recordedDiscount = discountAmount / originalIdsArray.length;
                 order.recordedNetPaid = (order.itemsArray.reduce((sum, item) => sum + (item.price * item.count), 0)) - order.recordedDiscount;
                 
-                // حفظ البيانات المحددة للهوية للحوالة في البون المالي المعني
                 if (selectedPaymentMethod === 'bank') {
                     order.bankSenderName = senderName;
                     order.bankSenderPhone = senderPhone;
@@ -354,64 +573,10 @@ function closeCombinedTable(tableNum, originalIdsArray, totalPrice) {
             }
             return order;
         });
-        saveAndRefresh();
-    }
-}
-
-
-// ==========================================
-// لوحة المدير العام والتقرير المخصص للحوالات البنكية بأسماء العملاء
-// ==========================================
-function renderAdminDashboard() {
-    const paidOrders = orders.filter(o => o.status === 'paid');
-    let totalGeneralRevenue = 0, cashRevenueSum = 0, visaRevenueSum = 0, bankRevenueSum = 0, totalDiscountsSum = 0;
-
-    adminTransfersTbody.innerHTML = ''; // تصفير التقرير القديم لبنائه بشكل نظيف
-    let bankTransfersCount = 0;
-
-    paidOrders.forEach(order => {
-        const netPaid = order.recordedNetPaid || 0;
-        totalGeneralRevenue += netPaid;
-        totalDiscountsSum += (order.recordedDiscount || 0);
-
-        if (order.paymentMethod === 'cash' || !order.paymentMethod) {
-            cashRevenueSum += netPaid;
-        } else if (order.paymentMethod === 'visa') {
-            visaRevenueSum += netPaid;
-        } else if (order.paymentMethod === 'bank') {
-            bankRevenueSum += netPaid;
-
-            // بناء وحقن سطر في التقرير المخصص للحوالات البنكية لكل بون مستلم
-            bankTransfersCount++;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="color: var(--text-muted); font-size: 0.8rem;">${order.time}</td>
-                <td><span class="table-badge" style="padding: 2px 8px; font-size:0.75rem;">طاولة ${order.table}</span></td>
-                <td><strong>${escapeHtml(order.bankSenderName || 'غير مسجل')}</strong></td>
-                <td style="color: var(--color-waiter); font-weight: bold;">${escapeHtml(order.bankSenderPhone || '-')}</td>
-                <td style="font-weight: bold; color: #f59e0b;">₪${netPaid.toFixed(2)}</td>
-            `;
-            adminTransfersTbody.appendChild(tr);
-        }
-    });
-
-    // حالة عدم وجود أي حوالات بنكية مسجلة اليوم
-    if (bankTransfersCount === 0) {
-        adminTransfersTbody.innerHTML = `<tr><td colspan="5" class="empty-table-msg">🕵️ لا توجد أي حوالات بنكية مسجلة في الوردية الحالية بعد.</td></tr>`;
-    }
-
-    // تحديث بطاقات الأرقام والمؤشرات
-    adminTotalRevenue.textContent = totalGeneralRevenue.toFixed(2);
-    adminCashRevenue.textContent = cashRevenueSum.toFixed(2);
-    adminVisaRevenue.textContent = visaRevenueSum.toFixed(2);
-    adminBankRevenue.textContent = bankRevenueSum.toFixed(2);
-    adminInvoiceCount.textContent = paidOrders.length;
-    adminTotalDiscounts.textContent = totalDiscountsSum.toFixed(2);
-}
-
-function resetDailyRevenue() {
-    if (confirm("⚠️ هل أنت متأكد من تصفير وإغلاق جميع حسابات الوردية اليومية؟")) {
-        orders = orders.filter(o => o.status !== 'paid');
+        
+        playSystemSound('paid');
+        showNotification(`تم تصفير طاولة ${tableNum} وإغلاق الفاتورة بنجاح! 💵`, 'success');
+        
         saveAndRefresh();
     }
 }
@@ -430,6 +595,10 @@ themeToggleBtn.addEventListener('click', () => {
     themeToggleBtn.textContent = theme === 'light' ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
     localStorage.setItem('cafe_theme', theme);
 });
+
+window.showSubItemsView = showSubItemsView;
+window.showCategoriesView = showCategoriesView;
+window.clearCurrentSelection = clearCurrentSelection;
 
 document.addEventListener('DOMContentLoaded', () => {
     showCategoriesView();
